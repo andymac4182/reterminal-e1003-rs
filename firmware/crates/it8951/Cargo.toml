@@ -1,0 +1,11 @@
+[package]
+name = "it8951"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Pure Rust IT8951 e-paper controller driver"
+license = "MIT OR Apache-2.0"
+publish = false
+
+[dependencies]
+thiserror = { version = "2.0.17", default-features = false }

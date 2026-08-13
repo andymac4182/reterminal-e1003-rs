@@ -1,0 +1,28 @@
+{
+  "title": "Plant 04 Control",
+  "subtitle": "Production telemetry / line status nominal",
+  "metrics": [
+    { "label": "LINE SPEED", "value": "148 u/m", "detail": "setpoint 150", "tone": 12 },
+    { "label": "YIELD", "value": "97.4%", "detail": "shift A", "tone": 13 },
+    { "label": "PRESSURE", "value": "6.8 bar", "detail": "stable", "tone": 10 },
+    {
+      "label": "TEMPERATURE",
+      "value": "72.1 C",
+      "detail": "limit 85",
+      "tone": 9,
+      "modal": {
+        "title": "Process temperature",
+        "body": "Zone 4 remains stable and below the configured high-temperature threshold.",
+        "detail": "15 minute range: 71.8-72.4 C / alarm at 85 C",
+        "dismiss_label": "Close telemetry",
+        "tone": 9
+      }
+    },
+    { "label": "VIBRATION", "value": "2.1 mm/s", "detail": "normal", "tone": 8 },
+    { "label": "ENERGY", "value": "284 kW", "detail": "minus 6%", "tone": 11 },
+    { "label": "DOWNTIME", "value": "00:07", "detail": "this shift", "tone": 7 },
+    { "label": "BATCH", "value": "B-4091", "detail": "68% complete", "tone": 12 }
+  ],
+  "status": "SYSTEM HEALTH 100% / tap telemetry for detail",
+  "style": { "preset": "industrial" }
+}

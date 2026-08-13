@@ -1,0 +1,26 @@
+{
+  "title": "edge@e1003:~$ status",
+  "subtitle": "rust-dashboard 0.1 / tty0",
+  "metrics": [
+    { "label": "cpu.load", "value": "0.42", "detail": "4 cores logical", "tone": 3 },
+    { "label": "mem.psram", "value": "5.8 MiB", "detail": "of 8.0 MiB", "tone": 4 },
+    { "label": "net.rssi", "value": "-52 dBm", "detail": "trusted-lan", "tone": 5 },
+    { "label": "display.vcom", "value": "preserved", "detail": "GC16 ready", "tone": 6 },
+    {
+      "label": "touch.events",
+      "value": "128",
+      "detail": "GT911 online",
+      "tone": 4,
+      "modal": {
+        "title": "input/gt911",
+        "body": "Edge tracking is active and coordinates are mapped into display space.",
+        "detail": "last recovery: none / controller address: 0x5d",
+        "dismiss_label": "close",
+        "tone": 4
+      }
+    },
+    { "label": "uptime", "value": "03:18:44", "detail": "no resets", "tone": 3 }
+  ],
+  "status": "[ok] all services nominal / tap rows for detail",
+  "style": { "preset": "terminal" }
+}

@@ -1,0 +1,24 @@
+{
+  "title": "Today",
+  "subtitle": "A quiet view of what matters",
+  "metrics": [
+    {
+      "label": "FOCUS",
+      "value": "Ship",
+      "detail": "Rust dashboard",
+      "tone": 15,
+      "modal": {
+        "title": "Current focus",
+        "body": "Finish the interactive dashboard acceptance path and publish the validated build.",
+        "detail": "Protected focus window ends at 09:25",
+        "dismiss_label": "Return",
+        "tone": 15
+      }
+    },
+    { "label": "TIME", "value": "08:42", "detail": "Thursday", "tone": 15 },
+    { "label": "NEXT", "value": "Design", "detail": "09:30 to 10:15", "tone": 15 },
+    { "label": "ENERGY", "value": "High", "detail": "Deep work window", "tone": 15 }
+  ],
+  "status": "Tap content for the full view",
+  "style": { "preset": "minimal" }
+}

@@ -1,0 +1,26 @@
+{
+  "title": "System Architecture",
+  "subtitle": "E1003 / drawing revision C",
+  "metrics": [
+    { "label": "FRAMEBUFFER", "value": "1,314,144 B", "detail": "packed Gray4", "tone": 14 },
+    { "label": "PANEL", "value": "1872 x 1404", "detail": "ED103TC2", "tone": 14 },
+    { "label": "CONTROLLER", "value": "IT8951", "detail": "GC16 waveform", "tone": 13 },
+    {
+      "label": "INPUT",
+      "value": "GT911",
+      "detail": "I2C touch",
+      "tone": 13,
+      "modal": {
+        "title": "Touch input module",
+        "body": "GT911 reports edge events through the E1003 coordinate transform and recovery loop.",
+        "detail": "Bus: I2C0 / address: 0x5d / interrupt: GPIO2",
+        "dismiss_label": "Close drawing",
+        "tone": 13
+      }
+    },
+    { "label": "NETWORK", "value": "802.11n", "detail": "station mode", "tone": 12 },
+    { "label": "RUNTIME", "value": "Rust", "detail": "ESP-IDF 5.5", "tone": 12 }
+  ],
+  "status": "All dimensions in pixels / tap a module for detail",
+  "style": { "preset": "blueprint" }
+}

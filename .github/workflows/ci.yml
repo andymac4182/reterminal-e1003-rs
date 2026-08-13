@@ -1,0 +1,110 @@
+name: CI
+
+on:
+  push:
+  pull_request:
+
+permissions:
+  contents: read
+
+concurrency:
+  group: ci-${{ github.workflow }}-${{ github.ref }}
+  cancel-in-progress: true
+
+jobs:
+  recovery-tools:
+    name: Recovery tools
+    runs-on: macos-latest
+    timeout-minutes: 10
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: actions/setup-python@a26af69be951a213d495a4c3e4e4022e16d87065 # v5.6.0
+        with:
+          python-version: '3.12'
+      - run: python -m compileall -q scripts
+      - name: Run recovery tests from a private temporary root
+        run: |
+          umask 077
+          test_tmp="$HOME/.e1003-ci-private-tmp"
+          mkdir "$test_tmp"
+          TMPDIR="$test_tmp" python -m unittest discover -s scripts/tests -v
+
+  host-client:
+    name: Host client
+    runs-on: macos-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dtolnay/rust-toolchain@2eae45db285e407f22119950686d47e1101e071b # 1.88.0
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+      - run: cargo fmt --all -- --check
+      - run: cargo clippy --locked --all-targets --all-features -- -D warnings
+      - run: cargo test --locked --all-targets
+      - run: RUSTDOCFLAGS='-D warnings' cargo doc --locked --no-deps --all-features
+      - run: cargo package --locked
+      - uses: taiki-e/install-action@d723d4e98d0acebf58d7d110a3750a9a0c1931cd # cargo-deny
+        with:
+          tool: cargo-deny
+      - run: cargo deny --locked check advisories licenses bans sources
+
+  firmware-portable:
+    name: Firmware portable crates
+    runs-on: ubuntu-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: dtolnay/rust-toolchain@2eae45db285e407f22119950686d47e1101e071b # 1.88.0
+        with:
+          components: rustfmt, clippy
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: firmware
+      - run: cargo +1.88.0 fmt --manifest-path firmware/Cargo.toml --all -- --check
+      - run: >-
+          cargo +1.88.0 test
+          --manifest-path firmware/Cargo.toml
+          --locked
+          --target x86_64-unknown-linux-gnu
+          -p e1003-bsp -p e1003-ui -p it8951
+      - run: >-
+          cargo +1.88.0 clippy
+          --manifest-path firmware/Cargo.toml
+          --locked
+          --target x86_64-unknown-linux-gnu
+          -p e1003-bsp -p e1003-ui -p it8951
+          --all-targets -- -D warnings
+      - uses: taiki-e/install-action@d723d4e98d0acebf58d7d110a3750a9a0c1931cd # cargo-deny
+        with:
+          tool: cargo-deny
+      - run: >-
+          cargo deny
+          --manifest-path firmware/Cargo.toml
+          --workspace
+          --locked
+          check advisories licenses bans sources
+
+  firmware-build:
+    name: ESP32-S3 firmware build
+    runs-on: ubuntu-latest
+    timeout-minutes: 60
+    env:
+      GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+    steps:
+      - uses: actions/checkout@11d5960a326750d5838078e36cf38b85af677262 # v4.4.0
+      - uses: esp-rs/xtensa-toolchain@67649b28a0139171102259d9982f93106aa2b54a # v1.6.0
+        with:
+          default: true
+          buildtargets: esp32s3
+          version: 1.95.0.0
+          ldproxy: true
+      - uses: Swatinem/rust-cache@6323deb102c322ba6fcbdcafc7e3dddab59af2b6 # v2.9.2
+        with:
+          workspaces: firmware
+      - run: cargo build --locked --release
+        working-directory: firmware
+      - run: cargo test --locked --test network_regression --no-run
+        working-directory: firmware
+      - run: cargo clippy --locked --release -- -D warnings
+        working-directory: firmware

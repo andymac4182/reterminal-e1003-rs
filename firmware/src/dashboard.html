@@ -1,0 +1,437 @@
+<!doctype html>
+<html lang="en">
+<meta charset="utf-8">
+<meta name="viewport" content="width=device-width,initial-scale=1">
+<title>E1003 Dashboard Studio</title>
+<style>
+  :root { color-scheme: light; font: 16px system-ui, sans-serif; --ink:#111; --paper:#f4f1e9; --line:#c9c4b8; }
+  * { box-sizing: border-box; }
+  body { margin: 0; background: #dedbd2; color: var(--ink); }
+  header, main { max-width: 1120px; margin: auto; padding: 1.2rem; }
+  header { display:flex; gap:1rem; align-items:center; justify-content:space-between; }
+  h1 { margin:0; font-size:clamp(1.5rem,4vw,2.4rem); }
+  h2 { margin:.1rem 0 1rem; }
+  .subtle { color:#555; margin:.25rem 0; }
+  .badge { padding:.45rem .75rem; border:1px solid #777; border-radius:999px; background:#fff; white-space:nowrap; }
+  .grid { display:grid; grid-template-columns:repeat(auto-fit,minmax(320px,1fr)); gap:1rem; }
+  section { background:var(--paper); border:1px solid var(--line); border-radius:14px; padding:1rem; box-shadow:0 3px 12px #0001; }
+  .wide { grid-column:1/-1; }
+  textarea { width:100%; min-height:25rem; padding:.8rem; border:1px solid #777; border-radius:8px; font:13px ui-monospace,monospace; background:#fff; }
+  button, select, input { font:inherit; }
+  button { padding:.65rem .9rem; border:1px solid #222; border-radius:8px; background:#111; color:#fff; font-weight:650; cursor:pointer; }
+  button.secondary { background:#fff; color:#111; }
+  button:disabled { opacity:.45; cursor:wait; }
+  .actions { display:flex; flex-wrap:wrap; gap:.6rem; align-items:center; margin-top:.8rem; }
+  .presets { display:grid; grid-template-columns:repeat(auto-fit,minmax(130px,1fr)); gap:.55rem; }
+  .presets button { min-height:3.2rem; background:#fff; color:#111; text-align:left; }
+  label { display:block; font-weight:650; margin:.75rem 0 .35rem; }
+  select, input { width:100%; padding:.55rem; border:1px solid #777; border-radius:7px; background:#fff; }
+  canvas { width:100%; height:auto; border:1px solid #777; background:white; image-rendering:auto; }
+  pre { margin:0; padding:.8rem; background:#171717; color:#eee; border-radius:8px; white-space:pre-wrap; overflow-wrap:anywhere; min-height:8rem; }
+  .warning { border-left:5px solid #222; padding:.65rem .8rem; background:#fff; }
+  output { display:block; margin-top:.7rem; min-height:1.5rem; font-weight:650; }
+  @media (max-width:600px) { header { align-items:flex-start; flex-direction:column; } }
+</style>
+<body>
+<header>
+  <div><h1>E1003 Dashboard Studio</h1><p class="subtle">Native Rust · 1872 × 1404 · exact 16-level grayscale</p></div>
+  <span class="badge" id="ready">Connecting…</span>
+</header>
+<main class="grid">
+  <section>
+    <h2>Dashboard model</h2>
+    <p class="subtle">Edit the bounded structured model. Saving performs one GC16 panel refresh.</p>
+    <textarea id="model" spellcheck="false"></textarea>
+    <div class="actions"><button id="save">Save layout</button><button class="secondary" id="reload">Reload</button></div>
+    <output id="modelStatus"></output>
+  </section>
+
+  <section>
+    <h2>Eight layout styles</h2>
+    <p class="subtle">Each preset uses the same live metrics with different information density, contrast and composition.</p>
+    <div class="presets" id="presets"></div>
+    <p class="warning">Every metric opens a detail overlay. Add a bounded <code>modal</code> object to a metric or custom widget for richer content; use a widget <code>action</code> to navigate to <code>overview</code>, <code>detail</code>, or <code>settings</code>. For fully composed layouts, set <code>style.metric_layout</code> to <code>custom</code>. For pixel-perfect artwork, use the image uploader.</p>
+    <output id="presetStatus"></output>
+  </section>
+
+  <section class="wide">
+    <h2>Push any image or finished design</h2>
+    <p class="subtle">Conversion happens locally in this browser. The device receives one exact packed Gray4 frame; the source image is not stored.</p>
+    <div class="grid">
+      <div>
+        <label for="image">PNG, JPEG, WebP, GIF or other browser image</label>
+        <input id="image" type="file" accept="image/*">
+        <label for="fit">Fit</label>
+        <select id="fit"><option value="contain">Contain with white margins</option><option value="cover">Cover and center crop</option><option value="stretch">Stretch to panel</option><option value="crop">Native size, center crop/pad</option></select>
+        <label for="dither">16-gray conversion</label>
+        <select id="dither"><option value="ordered">Ordered dither</option><option value="none">Nearest grayscale level</option></select>
+        <div class="actions"><button id="prepare">Prepare preview</button><button id="uploadImage" disabled>Push image</button></div>
+        <output id="imageStatus"></output>
+      </div>
+      <div><canvas id="preview" width="1872" height="1404"></canvas></div>
+    </div>
+  </section>
+
+  <section>
+    <h2>Display status</h2>
+    <pre id="displayStatus">Waiting for /api/status…</pre>
+  </section>
+  <section>
+    <h2>Touch status</h2>
+    <p class="subtle">Accepted GT911 edge events are reported before any slow e-paper refresh, so a tap can be verified immediately.</p>
+    <pre id="touchStatus">Waiting for GT911 telemetry…</pre>
+  </section>
+  <section>
+    <h2>Stream one metric</h2>
+    <p class="subtle">Send a small value patch over the live connection without replacing the full layout.</p>
+    <label for="metricIndex">Metric</label>
+    <select id="metricIndex"></select>
+    <label for="metricValue">New value</label>
+    <input id="metricValue" maxlength="64" placeholder="e.g. 42%">
+    <div class="actions"><button id="updateMetric">Update metric</button></div>
+    <output id="metricStatus"></output>
+  </section>
+  <section class="wide">
+    <h2>Live interactions</h2>
+    <p class="subtle">Touch, button, page, modal, render lifecycle, and status events arrive over the versioned WebSocket. The connection automatically resubscribes after Wi-Fi or device restarts.</p>
+    <pre id="eventStream">Connecting to /api/ws…</pre>
+  </section>
+  <section class="wide warning">This API is plaintext and protected by the per-boot setup token shown on the display. Use it only on a trusted LAN. Dashboard state and the token are volatile and return to firmware defaults after reboot.</section>
+</main>
+<script>
+const $ = selector => document.querySelector(selector);
+const editor = $('#model');
+const presetNames = ['classic','executive','industrial','newspaper','terminal','minimal','blueprint','accessibility'];
+let packedFrame = null;
+let liveSocket = null;
+let reconnectTimer = null;
+let reconnectDelay = 250;
+let latestStatus = null;
+let requestSequence = 0;
+const pendingRequests = new Map();
+const renderWaiters = new Map();
+const recentEvents = [];
+const WS_MAX_MESSAGE_BYTES = 20 * 1024;
+const WS_PROTOCOL = 'e1003-dashboard.v1';
+const SETUP_TOKEN_STORAGE_KEY = 'e1003-dashboard.setup-token';
+let setupToken = null;
+let authenticationFailed = false;
+
+function currentSetupToken() {
+  if (authenticationFailed) throw new Error('Setup token rejected; reload to try again');
+  if (setupToken) return setupToken;
+  const stored = sessionStorage.getItem(SETUP_TOKEN_STORAGE_KEY);
+  if (/^[2-9A-HJ-NP-Z]{12}$/.test(stored || '')) { setupToken = stored; return setupToken; }
+  if (stored) sessionStorage.removeItem(SETUP_TOKEN_STORAGE_KEY);
+  const entered = window.prompt('Enter the 12-character setup token shown on the E1003 display');
+  if (entered === null) throw new Error('Setup token is required');
+  const normalized = entered.trim().toUpperCase();
+  if (!/^[2-9A-HJ-NP-Z]{12}$/.test(normalized)) throw new Error('Setup token must be 12 displayed characters');
+  sessionStorage.setItem(SETUP_TOKEN_STORAGE_KEY, normalized);
+  setupToken = normalized;
+  return setupToken;
+}
+
+function authenticatedHeaders(initial) {
+  const headers = new Headers(initial || {});
+  headers.set('authorization', `Bearer ${currentSetupToken()}`);
+  return headers;
+}
+
+function rejectSetupToken() {
+  authenticationFailed = true;
+  setupToken = null;
+  sessionStorage.removeItem(SETUP_TOKEN_STORAGE_KEY);
+}
+
+async function jsonFetch(path, options) {
+  const response = await fetch(path, {...(options || {}), headers:authenticatedHeaders(options?.headers)});
+  const text = await response.text();
+  if (response.status === 401) rejectSetupToken();
+  if (!response.ok) throw new Error(text || `HTTP ${response.status}`);
+  return text ? JSON.parse(text) : {};
+}
+
+async function loadModel() {
+  const model = await jsonFetch('/api/dashboard', {cache:'no-store'});
+  editor.value = JSON.stringify(model, null, 2);
+  populateMetricSelector(model);
+  return model;
+}
+
+function populateMetricSelector(model) {
+  const select = $('#metricIndex'), previous = select.value;
+  select.replaceChildren();
+  (model.metrics || []).forEach((metric, index) => {
+    const option = document.createElement('option');
+    option.value = String(index);
+    option.textContent = `${index}: ${metric.label}`;
+    select.append(option);
+  });
+  if ([...select.options].some(option => option.value === previous)) select.value = previous;
+  $('#updateMetric').disabled = select.options.length === 0;
+}
+
+async function saveModel(model, output = $('#modelStatus')) {
+  output.value = 'Validating and queueing…';
+  let accepted;
+  try {
+    accepted = await sendLive('replace_model', {model});
+  } catch (liveError) {
+    accepted = await jsonFetch('/api/dashboard', {
+      method:'PUT', headers:{'content-type':'application/json'}, body:JSON.stringify(model)
+    });
+  }
+  editor.value = JSON.stringify(model, null, 2);
+  populateMetricSelector(model);
+  output.value = `Revision ${accepted.revision} queued; refreshing panel…`;
+  await waitForRevision(accepted.revision);
+  output.value = `Revision ${accepted.revision} is on the panel`;
+}
+
+$('#updateMetric').onclick = async () => {
+  const output = $('#metricStatus');
+  try {
+    const index = Number($('#metricIndex').value), value = $('#metricValue').value;
+    if (!Number.isInteger(index) || index < 0 || index > 7) throw new Error('Choose a metric');
+    if (!value.length) throw new Error('Enter a value');
+    output.value = 'Streaming patch…';
+    const model = JSON.parse(editor.value);
+    if (model.metrics?.[index]) model.metrics[index].value = value;
+    let accepted;
+    try { accepted = await sendLive('update_metric', {index, patch:{value}}); }
+    catch (liveError) {
+      await saveModel(model, output);
+      return;
+    }
+    editor.value = JSON.stringify(model, null, 2);
+    output.value = `Revision ${accepted.revision} queued; refreshing panel…`;
+    await waitForRevision(accepted.revision);
+    output.value = `Revision ${accepted.revision} is on the panel`;
+  } catch (error) { output.value = error.message; }
+};
+
+$('#save').onclick = async () => {
+  try { await saveModel(JSON.parse(editor.value)); } catch (error) { $('#modelStatus').value = error.message; }
+};
+$('#reload').onclick = () => loadModel().catch(error => $('#modelStatus').value = error.message);
+
+for (const name of presetNames) {
+  const button = document.createElement('button');
+  button.innerHTML = `<strong>${name[0].toUpperCase()+name.slice(1)}</strong>`;
+  button.onclick = async () => {
+    try {
+      const model = JSON.parse(editor.value);
+      model.style = {preset:name};
+      await saveModel(model, $('#presetStatus'));
+    } catch (error) { $('#presetStatus').value = error.message; }
+  };
+  $('#presets').append(button);
+}
+
+function drawSource(image, fit) {
+  const canvas = $('#preview'), ctx = canvas.getContext('2d', {willReadFrequently:true});
+  const tw=canvas.width, th=canvas.height, sw=image.naturalWidth, sh=image.naturalHeight;
+  ctx.fillStyle='white'; ctx.fillRect(0,0,tw,th);
+  let x=0,y=0,w=tw,h=th;
+  if (fit === 'contain' || fit === 'cover') {
+    const scale = fit === 'contain' ? Math.min(tw/sw, th/sh) : Math.max(tw/sw, th/sh);
+    w=sw*scale; h=sh*scale; x=(tw-w)/2; y=(th-h)/2;
+  } else if (fit === 'crop') { w=sw; h=sh; x=(tw-w)/2; y=(th-h)/2; }
+  ctx.drawImage(image,x,y,w,h);
+}
+
+function packCanvas(mode) {
+  const canvas=$('#preview'), ctx=canvas.getContext('2d', {willReadFrequently:true});
+  const rgba=ctx.getImageData(0,0,canvas.width,canvas.height).data;
+  const packed=new Uint8Array(canvas.width*canvas.height/2);
+  const bayer=[0,8,2,10,12,4,14,6,3,11,1,9,15,7,13,5];
+  let out=0;
+  for (let y=0;y<canvas.height;y++) for (let x=0;x<canvas.width;x+=2) {
+    let byte=0;
+    for (let pixel=0;pixel<2;pixel++) {
+      const px=x+pixel, offset=(y*canvas.width+px)*4;
+      let luma=.2126*rgba[offset]+.7152*rgba[offset+1]+.0722*rgba[offset+2];
+      if (mode==='ordered') luma += (bayer[(y&3)*4+(px&3)]-7.5)*1.05;
+      const level=Math.max(0,Math.min(15,Math.round(luma*15/255)));
+      byte |= pixel===0 ? level<<4 : level;
+    }
+    packed[out++]=byte;
+  }
+  return packed;
+}
+
+async function prepareImage() {
+  const file=$('#image').files[0];
+  if (!file) throw new Error('Choose an image first');
+  const url=URL.createObjectURL(file), image=new Image();
+  try {
+    await new Promise((resolve,reject)=>{ image.onload=resolve; image.onerror=()=>reject(new Error('Browser could not decode this image')); image.src=url; });
+    drawSource(image,$('#fit').value);
+    $('#imageStatus').value='Quantizing 2,628,288 pixels…';
+    await new Promise(resolve=>setTimeout(resolve,0));
+    packedFrame=packCanvas($('#dither').value);
+    $('#uploadImage').disabled=false;
+    $('#imageStatus').value=`Ready: ${packedFrame.byteLength.toLocaleString()} packed bytes`;
+  } finally { URL.revokeObjectURL(url); }
+}
+
+$('#prepare').onclick=()=>prepareImage().catch(error=>$('#imageStatus').value=error.message);
+$('#uploadImage').onclick=async()=>{
+  if (!packedFrame) return;
+  $('#uploadImage').disabled=true; $('#imageStatus').value='Uploading native Gray4 frame…';
+  try {
+    const response=await fetch('/api/frame',{method:'PUT',headers:authenticatedHeaders({'content-type':'application/vnd.e1003.gray4'}),body:packedFrame});
+    const text=await response.text(); if (response.status === 401) rejectSetupToken();
+    if (!response.ok) throw new Error(text||`HTTP ${response.status}`);
+    const accepted=JSON.parse(text); $('#imageStatus').value=`Revision ${accepted.revision} queued; refreshing panel…`;
+    await waitForRevision(accepted.revision);
+    $('#imageStatus').value=`Revision ${accepted.revision} is on the panel`;
+  } catch(error) { $('#imageStatus').value=error.message; }
+  finally { $('#uploadImage').disabled=false; }
+};
+
+async function status() {
+  const value=await jsonFetch('/api/status',{cache:'no-store'});
+  applyStatus(value);
+  return value;
+}
+
+function applyStatus(value) {
+  latestStatus = value;
+  $('#displayStatus').textContent=JSON.stringify({...value,touch:undefined},null,2);
+  $('#touchStatus').textContent=JSON.stringify(value.touch,null,2);
+  $('#ready').textContent=value.refresh_in_progress?'Refreshing…':'Dashboard ready';
+  for (const [revision, waiters] of renderWaiters) {
+    if (value.last_error && !value.refresh_in_progress && value.accepted_revision >= revision) {
+      renderWaiters.delete(revision);
+      for (const {reject, timer} of waiters) { clearTimeout(timer); reject(new Error(value.last_error)); }
+      continue;
+    }
+    if (value.rendered_revision >= revision && !value.refresh_in_progress) {
+      renderWaiters.delete(revision);
+      for (const {resolve, timer} of waiters) { clearTimeout(timer); resolve(value); }
+    }
+  }
+}
+
+async function waitForRevision(revision) {
+  if (latestStatus?.rendered_revision >= revision && !latestStatus.refresh_in_progress) return latestStatus;
+  if (liveSocket?.readyState === WebSocket.OPEN) {
+    return new Promise((resolve, reject) => {
+      const timer = setTimeout(() => {
+        const waiters = renderWaiters.get(revision) || [];
+        const remaining = waiters.filter(waiter => waiter.timer !== timer);
+        remaining.length ? renderWaiters.set(revision, remaining) : renderWaiters.delete(revision);
+        reject(new Error('Timed out waiting for the panel refresh'));
+      }, 90000);
+      const waiters = renderWaiters.get(revision) || [];
+      waiters.push({resolve,timer});
+      renderWaiters.set(revision, waiters);
+    });
+  }
+  const deadline=Date.now()+90000;
+  while (Date.now()<deadline) {
+    const value=await status();
+    if (value.last_error && !value.refresh_in_progress) throw new Error(value.last_error);
+    if (value.rendered_revision>=revision && !value.refresh_in_progress) {
+      return value;
+    }
+    await new Promise(resolve=>setTimeout(resolve,500));
+  }
+  throw new Error('Timed out waiting for the panel refresh');
+}
+
+function addLiveEvent(message) {
+  const visible = {...message};
+  if (message.type === 'hello' || message.type === 'status') applyStatus(message.status);
+  if (message.type === 'render' && message.status) applyStatus(message.status);
+  recentEvents.unshift(visible);
+  recentEvents.splice(30);
+  $('#eventStream').textContent = recentEvents.map(event => JSON.stringify(event)).join('\n');
+}
+
+function rejectPending(reason) {
+  for (const {reject, timer} of pendingRequests.values()) { clearTimeout(timer); reject(reason); }
+  pendingRequests.clear();
+}
+
+function scheduleReconnect() {
+  if (reconnectTimer) return;
+  reconnectTimer = setTimeout(() => {
+    reconnectTimer = null;
+    connectLive();
+  }, reconnectDelay);
+  reconnectDelay = Math.min(reconnectDelay * 2, 8000);
+}
+
+async function connectLive() {
+  try {
+    const capability = await jsonFetch('/api/ws-token', {cache:'no-store'});
+    if (capability.v !== 1 || capability.protocol !== WS_PROTOCOL || typeof capability.path !== 'string' ||
+        !/^\/api\/ws\/[2-9A-HJ-NP-Z]{12}$/.test(capability.path)) {
+      throw new Error('Invalid WebSocket capability');
+    }
+    const scheme = location.protocol === 'https:' ? 'wss:' : 'ws:';
+    const socket = new WebSocket(`${scheme}//${location.host}${capability.path}`, capability.protocol);
+    liveSocket = socket;
+    socket.onopen = () => {
+      if (liveSocket !== socket || socket.protocol !== capability.protocol) { socket.close(); return; }
+      reconnectDelay = 250;
+      const subscribe = JSON.stringify({v:1,type:'subscribe',events:['touch','button','page','modal','render','status'],status_interval_ms:1000});
+      socket.send(subscribe);
+      $('#ready').textContent = 'Dashboard live';
+    };
+    socket.onmessage = event => {
+      if (liveSocket !== socket || typeof event.data !== 'string' || event.data.length > WS_MAX_MESSAGE_BYTES) { socket.close(); return; }
+      try {
+        const message = JSON.parse(event.data);
+        if (message.v !== 1 || typeof message.type !== 'string') throw new Error('Invalid event envelope');
+        if (message.type === 'ack' || message.type === 'error') {
+          const pending = pendingRequests.get(message.request_id);
+          if (pending) {
+            if (message.type === 'ack' && (!Number.isSafeInteger(message.revision) || message.revision < 0)) {
+              throw new Error('Invalid acknowledgement revision');
+            }
+            pendingRequests.delete(message.request_id); clearTimeout(pending.timer);
+            message.type === 'ack' ? pending.resolve(message) : pending.reject(new Error(`${message.code}: ${message.message}`));
+          } else if (message.type === 'error' && !message.request_id) {
+            rejectPending(new Error(`${message.code}: ${message.message}`));
+          }
+        }
+        addLiveEvent(message);
+      } catch (error) { addLiveEvent({v:1,type:'client_error',message:error.message}); }
+    };
+    socket.onerror = () => socket.close();
+    socket.onclose = () => {
+      if (liveSocket !== socket) return;
+      liveSocket = null;
+      rejectPending(new Error('Live connection closed'));
+      $('#ready').textContent = 'HTTP fallback';
+      scheduleReconnect();
+    };
+  } catch (error) {
+    $('#ready').textContent = 'HTTP fallback';
+    if (!authenticationFailed) scheduleReconnect();
+  }
+}
+
+function sendLive(type, fields) {
+  return new Promise((resolve, reject) => {
+    if (liveSocket?.readyState !== WebSocket.OPEN) { reject(new Error('Live connection unavailable')); return; }
+    const request_id = `browser_${Date.now().toString(36)}_${(++requestSequence).toString(36)}`;
+    const encoded = JSON.stringify({v:1,type,request_id,...fields});
+    if (new TextEncoder().encode(encoded).byteLength > WS_MAX_MESSAGE_BYTES) { reject(new Error('WebSocket message exceeds 20 KiB')); return; }
+    const timer = setTimeout(() => { pendingRequests.delete(request_id); reject(new Error('Live request timed out')); }, 10000);
+    pendingRequests.set(request_id, {resolve,reject,timer});
+    try { liveSocket.send(encoded); }
+    catch (error) { clearTimeout(timer); pendingRequests.delete(request_id); reject(error); }
+  });
+}
+
+Promise.all([loadModel(),status()]).catch(error=>{$('#ready').textContent='Error'; $('#modelStatus').value=error.message;});
+connectLive();
+setInterval(()=>{ if (liveSocket?.readyState !== WebSocket.OPEN) status().catch(()=>{$('#ready').textContent='Offline';}); },2000);
+</script>
+</body>
+</html>

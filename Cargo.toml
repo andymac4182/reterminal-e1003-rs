@@ -1,0 +1,47 @@
+[package]
+name = "opendisplay"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Rust OpenDisplay recovery client and CLI for reTerminal E1003"
+license = "MIT"
+publish = false
+repository = "https://github.com/andymac4182/reterminal-e1003-rs"
+readme = "README.md"
+keywords = ["epaper", "eink", "opendisplay", "ble", "reterminal"]
+categories = ["hardware-support", "command-line-utilities"]
+
+[dependencies]
+aes = "0.8.4"
+anyhow = "1.0.100"
+async-trait = "0.1.89"
+btleplug = "0.12.0"
+ccm = "0.5.0"
+clap = { version = "4.5.54", features = ["derive", "env"] }
+epaper-dithering-core = "5.0.0"
+flate2 = { version = "1.1.9", default-features = false, features = ["zlib-rs"] }
+futures = "0.3.31"
+hex = "0.4.3"
+image = { version = "0.25.10", default-features = false, features = ["jpeg", "png", "webp", "bmp", "tiff", "gif"] }
+indicatif = "0.18.3"
+libc = "0.2.189"
+mdns-sd = "0.21.0"
+openssl = "0.10.75"
+rand = "0.9.2"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.148"
+thiserror = "2.0.17"
+tokio = { version = "1.49.0", features = ["macros", "rt-multi-thread", "net", "io-util", "time", "signal"] }
+tokio-tungstenite = { version = "0.30.0", default-features = false, features = ["connect", "handshake"] }
+tokio-openssl = "0.6.5"
+tracing = "0.1.44"
+tracing-subscriber = { version = "0.3.22", features = ["env-filter", "fmt"] }
+uuid = "1.19.0"
+zeroize = "1.8.2"
+
+[dev-dependencies]
+tempfile = "3.24.0"
+
+[profile.release]
+lto = "thin"
+strip = true

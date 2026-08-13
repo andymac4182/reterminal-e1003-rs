@@ -1,0 +1,24 @@
+{
+  "title": "Home Status",
+  "subtitle": "High contrast / large type",
+  "metrics": [
+    {
+      "label": "FRONT DOOR",
+      "value": "LOCKED",
+      "detail": "Checked 08:41",
+      "tone": 15,
+      "modal": {
+        "title": "Front door is locked",
+        "body": "The deadbolt sensor and entry contact both report a secure state.",
+        "detail": "Last opened 07:52 / battery 82%",
+        "dismiss_label": "Close details",
+        "tone": 15
+      }
+    },
+    { "label": "TEMPERATURE", "value": "23 C", "detail": "Comfortable", "tone": 15 },
+    { "label": "NEXT EVENT", "value": "09:30", "detail": "Team stand-up", "tone": 15 },
+    { "label": "ALERTS", "value": "NONE", "detail": "Everything is okay", "tone": 15 }
+  ],
+  "status": "Tap a large panel for more information",
+  "style": { "preset": "accessibility" }
+}

@@ -1,0 +1,39 @@
+# reTerminal E1003: ESP32-S3R8 + 32 MB QSPI flash + 8 MB OPI PSRAM.
+CONFIG_ESPTOOLPY_FLASHSIZE_32MB=y
+CONFIG_ESPTOOLPY_FLASHMODE_DIO=y
+CONFIG_ESPTOOLPY_FLASHFREQ_80M=y
+# The preserved OpenDisplay bootloader header advertises 16 MiB even though
+# this board has a 32 MiB flash chip. Make the application use its audited
+# 32 MiB image-header value instead of inheriting the bootloader's stale size.
+CONFIG_SPI_FLASH_SIZE_OVERRIDE=y
+CONFIG_SPIRAM=y
+CONFIG_SPIRAM_MODE_OCT=y
+CONFIG_SPIRAM_TYPE_AUTO=y
+CONFIG_SPIRAM_SPEED_80M=y
+CONFIG_SPIRAM_BOOT_INIT=y
+CONFIG_SPIRAM_USE_MALLOC=y
+CONFIG_SPIRAM_MALLOC_ALWAYSINTERNAL=16384
+CONFIG_SPIRAM_MALLOC_RESERVE_INTERNAL=65536
+
+CONFIG_ESP_MAIN_TASK_STACK_SIZE=16384
+CONFIG_ESP_SYSTEM_EVENT_TASK_STACK_SIZE=4096
+CONFIG_FREERTOS_IDLE_TASK_STACKSIZE=4096
+CONFIG_PTHREAD_TASK_STACK_SIZE_DEFAULT=8192
+
+# Required by esp-idf-svc's HTTP WebSocket server wrapper. Control frames stay
+# in ESP-IDF so ping/pong/close never enter the application JSON decoder.
+CONFIG_HTTPD_WS_SUPPORT=y
+# Bounds all request metadata, including malformed Authorization, Host, and
+# Origin values. The 1 KiB budget accommodates normal browser WebSocket
+# handshakes while reducing the maximum work of a header-drip client.
+CONFIG_HTTPD_MAX_REQ_HDR_LEN=1024
+# Every registered HTTP and per-boot WebSocket path is shorter than 32 bytes.
+# Leave headroom for compatible clients without retaining IDF's 512-byte URI
+# receive budget.
+CONFIG_HTTPD_MAX_URI_LEN=96
+
+CONFIG_ESP_CONSOLE_UART_DEFAULT=y
+CONFIG_ESP_CONSOLE_SECONDARY_NONE=y
+CONFIG_ESP_CONSOLE_UART_NUM=0
+CONFIG_ESP_CONSOLE_UART_BAUDRATE=115200
+CONFIG_USJ_ENABLE_USB_SERIAL_JTAG=n

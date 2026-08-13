@@ -1,0 +1,28 @@
+{
+  "title": "The Daily Brief",
+  "subtitle": "Decision intelligence for Thursday",
+  "metrics": [
+    {
+      "label": "LEAD STORY",
+      "value": "Growth",
+      "detail": "Demand strengthens across APAC",
+      "tone": 15,
+      "modal": {
+        "title": "Demand strengthens",
+        "body": "Pipeline quality improved across Australia, Singapore, and Japan this week.",
+        "detail": "Decision: preserve launch capacity for the September window",
+        "dismiss_label": "Back to edition",
+        "tone": 15
+      }
+    },
+    { "label": "MARKETS", "value": "+1.8%", "detail": "Broad gains at close", "tone": 15 },
+    { "label": "WEATHER", "value": "27 C", "detail": "Clear, light easterly", "tone": 15 },
+    { "label": "AGENDA", "value": "6 items", "detail": "First meeting at 09:30", "tone": 15 },
+    { "label": "PRODUCT", "value": "On track", "detail": "Release candidate signed", "tone": 15 },
+    { "label": "PEOPLE", "value": "4 starts", "detail": "Welcome new teammates", "tone": 15 },
+    { "label": "RISK", "value": "Low", "detail": "No material changes", "tone": 15 },
+    { "label": "NEXT", "value": "Review", "detail": "Planning closes Friday", "tone": 15 }
+  ],
+  "status": "Edition 184 / tap an article column for data",
+  "style": { "preset": "newspaper" }
+}

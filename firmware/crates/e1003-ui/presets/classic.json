@@ -1,0 +1,23 @@
+{
+  "title": "Operations Overview",
+  "subtitle": "Brisbane edge fleet / refreshed 08:42",
+  "metrics": [
+    {
+      "label": "AVAILABILITY",
+      "value": "99.98%",
+      "detail": "30 day rolling",
+      "tone": 14,
+      "modal": {
+        "title": "Availability SLO",
+        "body": "All Brisbane edge regions are inside the monthly reliability objective.",
+        "detail": "Error budget remaining: 86% / no regional breach",
+        "dismiss_label": "Back to overview",
+        "tone": 14
+      }
+    },
+    { "label": "REQUESTS", "value": "24.8k", "detail": "+8.2% today", "tone": 12 },
+    { "label": "LATENCY P95", "value": "184 ms", "detail": "target below 220", "tone": 10 },
+    { "label": "OPEN ALERTS", "value": "3", "detail": "none critical", "tone": 8 }
+  ],
+  "status": "Tap any card for detail or choose a page below"
+}

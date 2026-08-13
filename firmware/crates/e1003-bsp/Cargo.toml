@@ -1,0 +1,10 @@
+[package]
+name = "e1003-bsp"
+version = "0.1.0"
+edition = "2024"
+rust-version = "1.88"
+description = "Pin map and coordinate transforms for the Seeed reTerminal E1003"
+license = "MIT"
+publish = false
+
+[dependencies]

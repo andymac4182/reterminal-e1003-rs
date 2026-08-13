@@ -1,0 +1,25 @@
+{
+  "title": "Executive Pulse",
+  "subtitle": "Weekly commercial performance",
+  "metrics": [
+    {
+      "label": "NET REVENUE",
+      "value": "$2.84M",
+      "detail": "+12.4% versus plan",
+      "tone": 14,
+      "modal": {
+        "title": "Net revenue",
+        "body": "Enterprise expansion and APAC renewals are ahead of the weekly operating plan.",
+        "detail": "Run-rate confidence: high / next review Friday",
+        "dismiss_label": "Return to pulse",
+        "tone": 14
+      }
+    },
+    { "label": "GROSS MARGIN", "value": "68.2%", "detail": "+1.8 pts", "tone": 13 },
+    { "label": "ACTIVE CLIENTS", "value": "1,248", "detail": "42 new", "tone": 12 },
+    { "label": "FORECAST", "value": "$11.6M", "detail": "FY confidence 91%", "tone": 11 },
+    { "label": "NPS", "value": "+61", "detail": "up 4 points", "tone": 10 }
+  ],
+  "status": "Board pack current / tap content to inspect",
+  "style": { "preset": "executive" }
+}

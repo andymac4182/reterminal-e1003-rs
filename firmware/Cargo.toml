@@ -1,0 +1,45 @@
+[package]
+name = "e1003-dashboard-firmware"
+version = "0.1.0"
+authors = ["andymac4182 <41898282+andymac4182@users.noreply.github.com>"]
+edition = "2024"
+resolver = "2"
+rust-version = "1.88"
+license = "MIT"
+publish = false
+
+[[bin]]
+name = "e1003-dashboard-firmware"
+harness = false
+
+[workspace]
+members = [
+    "crates/e1003-bsp",
+    "crates/e1003-ui",
+    "crates/it8951",
+]
+
+[profile.release]
+codegen-units = 1
+lto = "fat"
+opt-level = "s"
+
+[profile.dev]
+debug = true
+opt-level = "z"
+
+[dependencies]
+anyhow = "1.0.100"
+e1003-bsp = { version = "0.1.0", path = "crates/e1003-bsp" }
+e1003-ui = { version = "0.1.0", path = "crates/e1003-ui" }
+embedded-graphics = "0.8.2"
+embedded-svc = "0.29"
+esp-idf-svc = "0.52.1"
+gt911 = "0.3.0"
+it8951 = { version = "0.1.0", path = "crates/it8951" }
+log = "0.4.29"
+serde = { version = "1.0.228", features = ["derive"] }
+serde_json = "1.0.148"
+
+[build-dependencies]
+embuild = "0.33.2"

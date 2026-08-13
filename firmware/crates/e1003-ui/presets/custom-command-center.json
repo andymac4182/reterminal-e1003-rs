@@ -1,0 +1,54 @@
+{
+  "title": "Mission Control",
+  "subtitle": "Custom bounded-widget composition",
+  "metrics": [
+    {
+      "label": "MISSION",
+      "value": "NOMINAL",
+      "detail": "All systems go",
+      "tone": 14,
+      "modal": {
+        "title": "Mission readiness",
+        "body": "Propulsion, guidance, power, and communications remain inside launch constraints.",
+        "detail": "Flight director poll: GO / weather: green",
+        "dismiss_label": "Return to console",
+        "tone": 14
+      }
+    },
+    { "label": "COUNTDOWN", "value": "T-00:18", "detail": "Holds clear", "tone": 11 },
+    { "label": "LINK", "value": "98.7%", "detail": "S-band", "tone": 13 }
+  ],
+  "status": "Widget actions are touch zones / tabs always remain available",
+  "style": {
+    "preset": "blueprint",
+    "metric_layout": "custom",
+    "show_grid": true,
+    "show_ramp": false,
+    "widgets": [
+      { "kind": "text", "x": 72, "y": 238, "width": 900, "height": 70, "text": "FLIGHT TELEMETRY // LIVE", "text_scale": 2 },
+      { "kind": "rule", "x": 72, "y": 314, "width": 1728, "height": 3, "fill_gray": 2, "text_scale": 1 },
+      { "kind": "metric", "x": 72, "y": 350, "width": 1040, "height": 540, "metric_index": 0, "fill_gray": 14, "stroke_gray": 2, "text_scale": 5 },
+      {
+        "kind": "metric",
+        "x": 1140,
+        "y": 350,
+        "width": 660,
+        "height": 252,
+        "metric_index": 1,
+        "fill_gray": 12,
+        "stroke_gray": 2,
+        "text_scale": 3,
+        "modal": {
+          "title": "Countdown status",
+          "body": "The automated sequence is running with no active holds.",
+          "detail": "Next gate: terminal count at T-00:10",
+          "dismiss_label": "Close countdown",
+          "tone": 12
+        }
+      },
+      { "kind": "metric", "x": 1140, "y": 624, "width": 660, "height": 266, "metric_index": 2, "fill_gray": 13, "stroke_gray": 2, "text_scale": 3, "action": "detail" },
+      { "kind": "image_placeholder", "x": 72, "y": 922, "width": 420, "height": 174, "text": "ORBIT PLOT", "fill_gray": 15, "stroke_gray": 5, "text_scale": 1 },
+      { "kind": "card", "x": 520, "y": 922, "width": 1280, "height": 174, "text": "NEXT PASS  09:14 UTC    AZ 118    EL 42", "fill_gray": 13, "stroke_gray": 5, "text_gray": 1, "text_scale": 2, "action": "settings" }
+    ]
+  }
+}
